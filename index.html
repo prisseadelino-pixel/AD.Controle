@@ -239,7 +239,29 @@
       padding: 0.85rem;
       border-radius: 10px;
       border: 1px dashed var(--border);
-      margin-bottom: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .photo-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .photo-box-header label {
+      margin-bottom: 0;
+    }
+
+    .btn-remove-slot {
+      background: #fee2e2;
+      color: #ef4444;
+      border: 1px solid #fca5a5;
+      border-radius: 6px;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     label {
@@ -270,6 +292,31 @@
     .camera-controls {
       display: flex;
       gap: 0.5rem;
+      align-items: stretch;
+    }
+
+    .camera-controls .btn-secondary {
+      flex: 1;
+    }
+
+    .btn-plus-inline {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      padding: 0 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+
+    .btn-plus-inline:hover {
+      background-color: var(--primary-hover);
     }
 
     button.btn-main {
@@ -288,7 +335,7 @@
       background-color: #64748b;
       color: white;
       border: none;
-      padding: 0.75rem 1.25rem;
+      padding: 0.75rem 1rem;
       border-radius: 8px;
       font-weight: 600;
       cursor: pointer;
@@ -623,8 +670,8 @@
       </div>
 
       <!-- PHOTO 1 -->
-      <div class="photo-box-container">
-        <label>📸 Photo 1 (Obligatoire)</label>
+      <div class="photo-box-container" id="slotPhoto1">
+        <label>📸 Photo 1</label>
         <img id="photoPreview1" class="photo-preview" alt="Aperçu Photo 1">
         
         <input type="file" id="fileGallery1" accept="image/*" style="display: none;">
@@ -633,12 +680,16 @@
         <div class="camera-controls">
           <button type="button" class="btn-secondary" id="btnGalerie1">📁 Galerie 1</button>
           <button type="button" class="btn-secondary" id="btnPhotoDirecte1">📸 Photo 1</button>
+          <button type="button" class="btn-plus-inline" id="btnPlus1" title="Ajouter une 2ème photo">+</button>
         </div>
       </div>
 
-      <!-- PHOTO 2 -->
-      <div class="photo-box-container">
-        <label>📸 Photo 2 (Optionnelle)</label>
+      <!-- PHOTO 2 (Masquée par défaut) -->
+      <div class="photo-box-container" id="slotPhoto2" style="display: none;">
+        <div class="photo-box-header">
+          <label>📸 Photo 2</label>
+          <button type="button" class="btn-remove-slot" id="btnRemoveSlot2">✕ Retirer</button>
+        </div>
         <img id="photoPreview2" class="photo-preview" alt="Aperçu Photo 2">
         
         <input type="file" id="fileGallery2" accept="image/*" style="display: none;">
@@ -647,12 +698,16 @@
         <div class="camera-controls">
           <button type="button" class="btn-secondary" id="btnGalerie2">📁 Galerie 2</button>
           <button type="button" class="btn-secondary" id="btnPhotoDirecte2">📸 Photo 2</button>
+          <button type="button" class="btn-plus-inline" id="btnPlus2" title="Ajouter une 3ème photo">+</button>
         </div>
       </div>
 
-      <!-- PHOTO 3 -->
-      <div class="photo-box-container">
-        <label>📸 Photo 3 (Optionnelle)</label>
+      <!-- PHOTO 3 (Masquée par défaut) -->
+      <div class="photo-box-container" id="slotPhoto3" style="display: none;">
+        <div class="photo-box-header">
+          <label>📸 Photo 3</label>
+          <button type="button" class="btn-remove-slot" id="btnRemoveSlot3">✕ Retirer</button>
+        </div>
         <img id="photoPreview3" class="photo-preview" alt="Aperçu Photo 3">
         
         <input type="file" id="fileGallery3" accept="image/*" style="display: none;">
@@ -768,6 +823,14 @@
     const inputNumero = document.getElementById('numeroCommande');
     const inputNotes = document.getElementById('notes');
     
+    // SLOTS & BOUTONS +
+    const slotPhoto2 = document.getElementById('slotPhoto2');
+    const slotPhoto3 = document.getElementById('slotPhoto3');
+    const btnPlus1 = document.getElementById('btnPlus1');
+    const btnPlus2 = document.getElementById('btnPlus2');
+    const btnRemoveSlot2 = document.getElementById('btnRemoveSlot2');
+    const btnRemoveSlot3 = document.getElementById('btnRemoveSlot3');
+
     // PHOTO 1
     const photoPreview1 = document.getElementById('photoPreview1');
     const fileGallery1 = document.getElementById('fileGallery1');
@@ -805,6 +868,55 @@
     const modalImg3 = document.getElementById('modalImg3');
     const modalNotes = document.getElementById('modalNotes');
     const closeModal = document.getElementById('closeModal');
+
+    // GESTION DES BOUTONS + EN LIGNE
+    function majBoutonsPlus() {
+      btnPlus1.style.display = (slotPhoto2.style.display === 'none') ? 'flex' : 'none';
+      btnPlus2.style.display = (slotPhoto3.style.display === 'none') ? 'flex' : 'none';
+    }
+
+    btnPlus1.addEventListener('click', () => {
+      slotPhoto2.style.display = 'block';
+      majBoutonsPlus();
+    });
+
+    btnPlus2.addEventListener('click', () => {
+      slotPhoto3.style.display = 'block';
+      majBoutonsPlus();
+    });
+
+    btnRemoveSlot2.addEventListener('click', () => {
+      if (slotPhoto3.style.display !== 'none') {
+        imageCaptureeData2 = imageCaptureeData3;
+        if (imageCaptureeData2) {
+          photoPreview2.src = imageCaptureeData2;
+          photoPreview2.style.display = 'block';
+        } else {
+          photoPreview2.style.display = 'none';
+        }
+        imageCaptureeData3 = "";
+        photoPreview3.style.display = 'none';
+        fileGallery3.value = "";
+        fileCamera3.value = "";
+        slotPhoto3.style.display = 'none';
+      } else {
+        imageCaptureeData2 = "";
+        photoPreview2.style.display = 'none';
+        fileGallery2.value = "";
+        fileCamera2.value = "";
+        slotPhoto2.style.display = 'none';
+      }
+      majBoutonsPlus();
+    });
+
+    btnRemoveSlot3.addEventListener('click', () => {
+      imageCaptureeData3 = "";
+      photoPreview3.style.display = 'none';
+      fileGallery3.value = "";
+      fileCamera3.value = "";
+      slotPhoto3.style.display = 'none';
+      majBoutonsPlus();
+    });
 
     // ECOUTE EN TEMPS REEL DE FIREBASE
     db.ref('commandes').on('value', (snapshot) => {
@@ -926,9 +1038,9 @@
       const commandeData = {
         id: idObjet,
         numero: numero,
-        photo: imageCaptureeData1, // Photo 1 (obligatoire)
-        photo2: imageCaptureeData2, // Photo 2 (optionnelle)
-        photo3: imageCaptureeData3, // Photo 3 (optionnelle)
+        photo: imageCaptureeData1,
+        photo2: imageCaptureeData2,
+        photo3: imageCaptureeData3,
         notes: notes,
         date: modeEditionId !== null ? commandes.find(c => c.id === modeEditionId).date : new Date().toLocaleString('fr-FR')
       };
@@ -955,6 +1067,9 @@
       photoPreview1.style.display = 'none';
       photoPreview2.style.display = 'none';
       photoPreview3.style.display = 'none';
+      slotPhoto2.style.display = 'none';
+      slotPhoto3.style.display = 'none';
+      majBoutonsPlus();
       inputNotes.value = "";
       fileGallery1.value = "";
       fileCamera1.value = "";
@@ -994,18 +1109,24 @@
       }
 
       if (imageCaptureeData2) {
+        slotPhoto2.style.display = 'block';
         photoPreview2.src = imageCaptureeData2;
         photoPreview2.style.display = 'block';
       } else {
+        slotPhoto2.style.display = 'none';
         photoPreview2.style.display = 'none';
       }
 
       if (imageCaptureeData3) {
+        slotPhoto3.style.display = 'block';
         photoPreview3.src = imageCaptureeData3;
         photoPreview3.style.display = 'block';
       } else {
+        slotPhoto3.style.display = 'none';
         photoPreview3.style.display = 'none';
       }
+
+      majBoutonsPlus();
 
       btnEnregistrer.textContent = "💾 Sauvegarder les modifications";
       btnAnnulerEdit.style.display = "inline-block";
