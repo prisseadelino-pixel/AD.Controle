@@ -86,10 +86,11 @@
       transition: all 0.2s ease;
     }
 
-    /* --- APPLICATION (MISE EN PAGE 2 COLONNES) --- */
+    /* --- APPLICATION --- */
     #app-screen {
       display: none;
-      max-width: 1300px;
+      width: 100%;
+      max-width: 1440px;
       margin: 0 auto;
       padding: 1rem 1.5rem;
     }
@@ -195,25 +196,40 @@
       background: #f1f5f9;
     }
 
-    /* GRILLE PRINCIPALE : GAUCHE (RECHERCHE + HISTORIQUE) / DROITE (PREPARATION) */
+    /* DISPOSITION : RECHERCHE À GAUCHE + ESPACE LIBRE | TOUT LE RESTE À DROITE */
     .main-workspace {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-      align-items: start;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 2rem;
+      width: 100%;
     }
 
-    @media (max-width: 820px) {
-      .main-workspace {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .left-column, .right-column {
+    .left-column {
+      flex: 1;
+      max-width: 550px;
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
+    }
+
+    .right-column {
       width: 100%;
+      max-width: 680px;
+      margin-left: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .main-workspace {
+        flex-direction: column;
+      }
+      .left-column, .right-column {
+        max-width: 100%;
+        margin-left: 0;
+      }
     }
 
     .card {
@@ -674,12 +690,11 @@
       </div>
     </header>
 
-    <!-- ESPACE DE TRAVAIL 2 COLONNES -->
+    <!-- ESPACE DE TRAVAIL : RECHERCHE À GAUCHE | PRÉPARATION + HISTORIQUE À DROITE -->
     <div class="main-workspace">
 
-      <!-- COLONNE DE GAUCHE : MOTEUR DE RECHERCHE + HISTORIQUE + ESPACE LIBRE POUR LA SUITE -->
+      <!-- COLONNE DE GAUCHE : MOTEUR DE RECHERCHE + PLACE POUR FUTURS AJOUTS -->
       <div class="left-column">
-        <!-- SECTION RECHERCHE -->
         <section class="card" style="padding: 1rem;">
           <div class="search-box">
             <input type="text" id="recherche" placeholder="🔍 Rechercher par numéro..." autocomplete="off">
@@ -687,29 +702,13 @@
           </div>
         </section>
 
-        <!-- HISTORIQUE DES PREUVES -->
-        <section class="card">
-          <div class="section-header">
-            <h2>Historique des Preuves</h2>
-          </div>
-
-          <div class="export-filter-container">
-            <span class="export-filter-label">📅 Filtrer par date pour l'export (Optionnel) :</span>
-            <div class="export-actions-row">
-              <input type="date" id="dateFiltreExport" class="input-date-custom">
-              <button class="btn-pdf" id="btnExportPDF">📄 Exporter PDF</button>
-            </div>
-          </div>
-
-          <div class="liste-commandes" id="galerieCommandes"></div>
-        </section>
-
-        <!-- EMPLACEMENT LIBRE À GAUCHE POUR TES FUTURS AJOUTS -->
+        <!-- ZONE LIBRE À GAUCHE POUR TES FUTURS BLOCS -->
         <div id="left-future-widgets"></div>
       </div>
 
-      <!-- COLONNE DE DROITE : FORMULAIRE DE PRÉPARATION -->
+      <!-- COLONNE DE DROITE : NOUVELLE PRÉPARATION + HISTORIQUE DES PREUVES -->
       <div class="right-column">
+        <!-- NOUVELLE PREPARATION -->
         <section class="card" id="sectionPreparation">
           <h2 id="formTitle" style="font-size: 1.1rem; margin-bottom:1rem; color:var(--primary);">Nouvelle Préparation</h2>
           <div class="form-group">
@@ -776,6 +775,23 @@
             <button class="btn-main" id="btnEnregistrer">Enregistrer la préparation</button>
             <button class="btn-secondary" id="btnAnnulerEdit" style="display:none; width:auto;">Annuler</button>
           </div>
+        </section>
+
+        <!-- HISTORIQUE DES PREUVES -->
+        <section class="card">
+          <div class="section-header">
+            <h2>Historique des Preuves</h2>
+          </div>
+
+          <div class="export-filter-container">
+            <span class="export-filter-label">📅 Filtrer par date pour l'export (Optionnel) :</span>
+            <div class="export-actions-row">
+              <input type="date" id="dateFiltreExport" class="input-date-custom">
+              <button class="btn-pdf" id="btnExportPDF">📄 Exporter PDF</button>
+            </div>
+          </div>
+
+          <div class="liste-commandes" id="galerieCommandes"></div>
         </section>
       </div>
 
