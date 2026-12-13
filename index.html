@@ -196,7 +196,7 @@
       background: #f1f5f9;
     }
 
-    /* DISPOSITION : RECHERCHE À GAUCHE + ESPACE LIBRE | TOUT LE RESTE À DROITE */
+    /* DISPOSITION : RECHERCHE + BLOC-NOTES À GAUCHE | PRÉPARATION + HISTORIQUE À DROITE */
     .main-workspace {
       display: flex;
       justify-content: space-between;
@@ -265,6 +265,77 @@
 
     .btn-search:hover {
       background-color: var(--primary-hover);
+    }
+
+    /* BLOC-NOTES */
+    .notepad-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .notepad-header h2 {
+      font-size: 1.1rem;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .notepad-status {
+      font-size: 0.75rem;
+      color: #16a34a;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .notepad-status.visible {
+      opacity: 1;
+    }
+
+    .notepad-textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 0.85rem;
+      border: 1px solid #fde047;
+      border-radius: 10px;
+      background-color: #fefce8;
+      color: #1e293b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .notepad-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .notepad-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+    }
+
+    .btn-clear-notes {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #64748b;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-clear-notes:hover {
+      background: #f1f5f9;
+      color: #ef4444;
     }
 
     .form-group {
@@ -690,15 +761,28 @@
       </div>
     </header>
 
-    <!-- ESPACE DE TRAVAIL : RECHERCHE À GAUCHE | PRÉPARATION + HISTORIQUE À DROITE -->
+    <!-- ESPACE DE TRAVAIL : RECHERCHE + BLOC-NOTES À GAUCHE | PRÉPARATION + HISTORIQUE À DROITE -->
     <div class="main-workspace">
 
-      <!-- COLONNE DE GAUCHE : MOTEUR DE RECHERCHE + PLACE POUR FUTURS AJOUTS -->
+      <!-- COLONNE DE GAUCHE -->
       <div class="left-column">
+        <!-- MOTEUR DE RECHERCHE -->
         <section class="card" style="padding: 1rem;">
           <div class="search-box">
             <input type="text" id="recherche" placeholder="🔍 Rechercher par numéro..." autocomplete="off">
             <button type="button" class="btn-search" id="btnLancerRecherche">Rechercher</button>
+          </div>
+        </section>
+
+        <!-- BLOC-NOTES -->
+        <section class="card" id="sectionBlocNotes">
+          <div class="notepad-header">
+            <h2>📝 Bloc-notes</h2>
+            <span class="notepad-status" id="notepadStatus">✓ Enregistré</span>
+          </div>
+          <textarea id="blocNotesText" class="notepad-textarea" placeholder="Écrivez vos mémos, numéros de suivi, reliquats ou rappels ici... (sauvegarde automatique)"></textarea>
+          <div class="notepad-actions">
+            <button type="button" class="btn-clear-notes" id="btnEffacerNotes">🗑️ Effacer les notes</button>
           </div>
         </section>
 
@@ -862,6 +946,41 @@
       sectionPreparation.style.display = 'block';
       afficherGalerie();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // --- GESTION DU BLOC-NOTES SYNCHRONISÉ FIREBASE ---
+    const blocNotesText = document.getElementById('blocNotesText');
+    const notepadStatus = document.getElementById('notepadStatus');
+    const btnEffacerNotes = document.getElementById('btnEffacerNotes');
+    let notepadTimeout = null;
+    let isTypingNotes = false;
+
+    db.ref('blocNotes').on('value', (snapshot) => {
+      const val = snapshot.val();
+      if (!isTypingNotes) {
+        blocNotesText.value = val || "";
+      }
+    });
+
+    blocNotesText.addEventListener('input', () => {
+      isTypingNotes = true;
+      clearTimeout(notepadTimeout);
+      notepadTimeout = setTimeout(() => {
+        db.ref('blocNotes').set(blocNotesText.value)
+          .then(() => {
+            isTypingNotes = false;
+            notepadStatus.classList.add('visible');
+            setTimeout(() => notepadStatus.classList.remove('visible'), 2000);
+          });
+      }, 500);
+    });
+
+    btnEffacerNotes.addEventListener('click', () => {
+      if (blocNotesText.value.trim() === "") return;
+      if (confirm("Voulez-vous vraiment effacer le contenu du bloc-notes ?")) {
+        blocNotesText.value = "";
+        db.ref('blocNotes').set("");
+      }
     });
 
     let commandes = [];
